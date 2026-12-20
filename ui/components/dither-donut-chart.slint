@@ -1,4 +1,4 @@
-import { DitherDonutLayout, DitherDonutMode, DitherDonutSlice, DitherDonutSpec, DitherEngine, DitherMatrix } from "../engine.slint";
+import { DitherChartEngine, DitherDonutLayout, DitherDonutMode, DitherDonutSlice, DitherDonutSpec, DitherEngine, DitherMatrix } from "../engine.slint";
 import { DitherPalette, DitherTheme } from "../theme.slint";
 
 export component DitherDonutChart inherits Rectangle {
@@ -17,7 +17,7 @@ export component DitherDonutChart inherits Rectangle {
 
     property <[color]> series-colors: [DitherTheme.ink, DitherPalette.orange, DitherPalette.green, DitherPalette.pink, DitherPalette.purple, DitherPalette.blue, DitherPalette.red, DitherPalette.grey];
     property <DitherDonutSpec> spec: { size: root.size / 1px, cell: root.cell / 1px, mode: root.mode, thickness: root.thickness, gap: root.gap, matrix: root.matrix };
-    property <DitherDonutLayout> layout: DitherEngine.donut-layout(root.slices, root.spec);
+    property <DitherDonutLayout> layout: DitherChartEngine.donut-layout(root.slices, root.spec);
     property <[color]> colors: [root.color-of(0), root.color-of(1), root.color-of(2), root.color-of(3), root.color-of(4), root.color-of(5), root.color-of(6), root.color-of(7)];
     property <length> drawn: root.layout.side * root.cell;
     property <float> sweep: root.animated ? 0 : 1;
@@ -55,7 +55,7 @@ export component DitherDonutChart inherits Rectangle {
                 width: 100%;
                 height: 100%;
                 image-rendering: pixelated;
-                source: DitherEngine.donut-image(root.slices, root.colors, root.spec, Math.round(root.sweep * root.sweep-steps) / root.sweep-steps * 6.2831855, root.spotlit);
+                source: DitherChartEngine.donut-image(root.slices, root.colors, root.spec, Math.round(root.sweep * root.sweep-steps) / root.sweep-steps * 6.2831855, root.spotlit);
             }
 
             if root.mode == DitherDonutMode.donut: VerticalLayout {
@@ -73,7 +73,7 @@ export component DitherDonutChart inherits Rectangle {
                     overflow: elide;
                 }
                 Text {
-                    text: DitherEngine.donut-value(root.spotlit >= 0 ? root.slices[root.spotlit].value : root.layout.total, root.unit);
+                    text: DitherChartEngine.donut-value(root.spotlit >= 0 ? root.slices[root.spotlit].value : root.layout.total, root.unit);
                     color: DitherTheme.foreground;
                     font-size: max(14px, root.layout.inner * 2 * root.cell * root.value-share);
                     font-weight: 600;
@@ -81,7 +81,7 @@ export component DitherDonutChart inherits Rectangle {
                     overflow: elide;
                 }
                 Text {
-                    text: root.spotlit >= 0 ? DitherEngine.donut-share(root.layout.shares[root.spotlit]) : "100%";
+                    text: root.spotlit >= 0 ? DitherChartEngine.donut-share(root.layout.shares[root.spotlit]) : "100%";
                     color: DitherTheme.foreground.with-alpha(0.6);
                     font-size: 11px;
                     horizontal-alignment: center;
@@ -111,7 +111,7 @@ export component DitherDonutChart inherits Rectangle {
                         font-size: 10px;
                     }
                     Text {
-                        text: DitherEngine.donut-value(root.slices[root.spotlit].value, root.unit) + "  " + DitherEngine.donut-share(root.layout.shares[root.spotlit]);
+                        text: DitherChartEngine.donut-value(root.slices[root.spotlit].value, root.unit) + "  " + DitherChartEngine.donut-share(root.layout.shares[root.spotlit]);
                         color: DitherTheme.foreground;
                         font-size: 12px;
                         font-weight: 500;
@@ -124,7 +124,7 @@ export component DitherDonutChart inherits Rectangle {
                 mouse-cursor: MouseCursor.pointer;
                 pointer-event(event) => {
                     if event.kind == PointerEventKind.move {
-                        root.hovered = DitherEngine.donut-hit(root.slices, root.spec, self.mouse-x / 1px, self.mouse-y / 1px);
+                        root.hovered = DitherChartEngine.donut-hit(root.slices, root.spec, self.mouse-x / 1px, self.mouse-y / 1px);
                     }
                 }
                 changed has-hover => {
@@ -171,7 +171,7 @@ export component DitherDonutChart inherits Rectangle {
                         overflow: elide;
                     }
                     Text {
-                        text: DitherEngine.donut-value(slice.value, root.unit);
+                        text: DitherChartEngine.donut-value(slice.value, root.unit);
                         color: DitherTheme.foreground;
                         font-size: 12px;
                         min-width: 72px;
@@ -179,7 +179,7 @@ export component DitherDonutChart inherits Rectangle {
                         vertical-alignment: center;
                     }
                     Text {
-                        text: DitherEngine.donut-share(root.layout.shares[index]);
+                        text: DitherChartEngine.donut-share(root.layout.shares[index]);
                         color: DitherTheme.foreground.with-alpha(0.6);
                         font-size: 12px;
                         width: 48px;

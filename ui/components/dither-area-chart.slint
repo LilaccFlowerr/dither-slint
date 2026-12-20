@@ -1,4 +1,4 @@
-import { DitherAreaFill, DitherChartStack, DitherEngine, DitherFill, DitherMatrix } from "../engine.slint";
+import { DitherAreaFill, DitherChartEngine, DitherChartStack, DitherFill, DitherMatrix } from "../engine.slint";
 import { DitherPalette, DitherTheme } from "../theme.slint";
 import { ChartFrame, DitherChartMarkers } from "chart-frame.slint";
 
@@ -20,7 +20,7 @@ export component DitherAreaChart inherits ChartFrame {
         width: root.width;
         height: root.chart-height;
         image-rendering: pixelated;
-        source: DitherEngine.chart-area(root.categories, root.series, root.spec, root.inks, { cell: root.cell / 1px, level: root.level, matrix: root.matrix, fill: root.fill });
+        source: DitherChartEngine.chart-area(root.categories, root.series, root.spec, root.inks, { cell: root.cell / 1px, level: root.level, matrix: root.matrix, fill: root.fill });
     }
 
     for line[index] in root.layout.lines: Path {

@@ -3,7 +3,7 @@ mod support;
 
 slint::slint! {
     #[edition = "1.19"]
-    export { Gallery, DitherEngine } from "examples/gallery/app.slint";
+    export { Gallery, DitherEngine, DitherTextEngine, DitherChartEngine, DitherBackdropEngine, DitherWorldEngine, DitherMediaEngine } from "examples/gallery/app.slint";
 }
 
 fn main() -> Result<(), slint::PlatformError> {

@@ -1,4 +1,4 @@
-import { DitherArc, DitherBounds, DitherEngine, DitherMarker } from "../engine.slint";
+import { DitherArc, DitherBounds, DitherMarker, DitherWorldEngine } from "../engine.slint";
 import { DitherPalette, DitherTheme } from "../theme.slint";
 
 export component DitherDotMap {
@@ -14,7 +14,7 @@ export component DitherDotMap {
     in property <bool> animated: DitherTheme.animated;
 
     private property <int> dots: Math.max(24, root.columns);
-    private property <int> rows: DitherEngine.dot-map-rows(root.dots, root.bounds);
+    private property <int> rows: DitherWorldEngine.dot-map-rows(root.dots, root.bounds);
     private property <float> elapsed;
 
     width: 100%;
@@ -32,7 +32,7 @@ export component DitherDotMap {
         width: root.width;
         height: root.height;
         image-fit: ImageFit.fill;
-        source: DitherEngine.dot-map(
+        source: DitherWorldEngine.dot-map(
             Math.max(4, Math.ceil(root.width / 1phx / root.dots)),
             root.elapsed,
             root.animated,

@@ -1,4 +1,4 @@
-import { DitherChartLayout, DitherChartSeries, DitherChartSpec, DitherChartStack, DitherEngine } from "../engine.slint";
+import { DitherChartEngine, DitherChartLayout, DitherChartSeries, DitherChartSpec, DitherChartStack, DitherEngine } from "../engine.slint";
 import { DitherPalette, DitherTheme } from "../theme.slint";
 
 export enum DitherChartMarkers { all, last, none }
@@ -22,7 +22,7 @@ export component ChartFrame inherits Rectangle {
 
     property <[color]> series-colors: [DitherTheme.ink, DitherPalette.orange, DitherPalette.green, DitherPalette.pink, DitherPalette.purple, DitherPalette.blue, DitherPalette.red, DitherPalette.grey];
     out property <DitherChartSpec> spec: { width: stage.width / 1px, height: stage.height / 1px, axes: root.axes, zero: root.zero, smooth: root.smooth, unit: root.unit, stack: root.stack, band: root.bars };
-    out property <DitherChartLayout> layout: DitherEngine.chart-layout(root.categories, root.series, root.spec);
+    out property <DitherChartLayout> layout: DitherChartEngine.chart-layout(root.categories, root.series, root.spec);
     out property <bool> scrubbing: root.interactive && root.scrubbed >= 0 && area.has-hover;
     property <float> reveal: root.animated ? 0 : 1;
     out property <int> scrubbed: -1;
@@ -194,7 +194,7 @@ export component ChartFrame inherits Rectangle {
                             font-size: 12px;
                         }
                         Text {
-                            text: DitherEngine.chart-readout(root.categories, root.series, root.spec, root.scrubbed)[index];
+                            text: DitherChartEngine.chart-readout(root.categories, root.series, root.spec, root.scrubbed)[index];
                             color: DitherTheme.foreground;
                             font-size: 12px;
                             font-weight: 500;

@@ -1,4 +1,4 @@
-import { DitherEngine, DitherMethod, DitherRevealEnd } from "../engine.slint";
+import { DitherMediaEngine, DitherMethod, DitherRevealEnd } from "../engine.slint";
 import { DitherTheme } from "../theme.slint";
 
 export component DitherScrollReveal inherits Rectangle {
@@ -31,6 +31,6 @@ export component DitherScrollReveal inherits Rectangle {
         height: 100%;
         image-fit: ImageFit.contain;
         image-rendering: pixelated;
-        source: DitherEngine.reveal(root.source, root.columns, root.rows, root.method, root.threshold, root.palette, root.coarsest, root.shown, root.end);
+        source: DitherMediaEngine.reveal(root.source, root.columns, root.rows, root.method, root.threshold, root.palette, root.coarsest, root.shown, root.end);
     }
 }

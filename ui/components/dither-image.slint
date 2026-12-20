@@ -1,4 +1,4 @@
-import { DitherEngine, DitherMethod } from "../engine.slint";
+import { DitherMediaEngine, DitherMethod } from "../engine.slint";
 import { DitherTheme } from "../theme.slint";
 
 export component DitherImage inherits Rectangle {
@@ -20,6 +20,6 @@ export component DitherImage inherits Rectangle {
         height: 100%;
         image-fit: ImageFit.contain;
         image-rendering: pixelated;
-        source: DitherEngine.picture(root.source, root.columns, root.rows, root.method, root.threshold, root.palette);
+        source: DitherMediaEngine.picture(root.source, root.columns, root.rows, root.method, root.threshold, root.palette);
     }
 }

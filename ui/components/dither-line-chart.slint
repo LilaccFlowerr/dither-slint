@@ -1,4 +1,4 @@
-import { DitherEngine, DitherMatrix } from "../engine.slint";
+import { DitherChartEngine, DitherMatrix } from "../engine.slint";
 import { ChartFrame, DitherChartMarkers } from "chart-frame.slint";
 
 export { DitherChartMarkers }
@@ -14,7 +14,7 @@ export component DitherLineChart inherits ChartFrame {
             height: root.chart-height;
             image-rendering: pixelated;
             opacity: root.opacity-of(index);
-            source: DitherEngine.chart-band(root.categories, root.series, root.spec, index, root.cell / 1px, root.level, root.matrix, root.color-of(index));
+            source: DitherChartEngine.chart-band(root.categories, root.series, root.spec, index, root.cell / 1px, root.level, root.matrix, root.color-of(index));
         }
     }
 

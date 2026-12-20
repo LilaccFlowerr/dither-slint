@@ -20,7 +20,7 @@ The function gets a `Cell`. `cell.uv` is where the cell is: `uv.x` runs from 0 o
 
 ## Step 1: the sky
 
-Start with a glow along the horizon. Put the `use` line at the top of your `main.rs`, and the `field::register` call in `main`, next to `install!`:
+Start with a glow along the horizon. `DitherShader` belongs to the `backdrops` group, so your window exports `DitherBackdropEngine` and `install!` includes `backdrops`, as a plain `install!(app)` does. Put the `use` line at the top of your `main.rs`, and the `field::register` call in `main`, next to `install!`:
 
 ```rust
 use dither_slint::field::{self, Cell};

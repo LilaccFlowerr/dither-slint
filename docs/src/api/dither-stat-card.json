@@ -1,7 +1,7 @@
 {
  "DitherStatCard": {
   "label": "What the number is, such as \"Monthly revenue\".",
-  "value": "The headline number, as text. <code>DitherEngine.format-number(float)</code> adds thousands separators.",
+  "value": "The headline number, as text. <code>DitherChartEngine.format-number(float)</code> adds thousands separators.",
   "has-delta": "Shows the delta row.",
   "delta": "Change since the last period, in percent: <code>12.4</code> reads as +12.4%.",
   "delta-label": "What the change compares with, such as \"vs last month\".",

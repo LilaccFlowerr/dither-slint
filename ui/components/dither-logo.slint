@@ -1,4 +1,4 @@
-import { DitherEngine, DitherFill, DitherLogoEffect, DitherLogoSource, DitherLogoTone, DitherMatrix } from "../engine.slint";
+import { DitherFill, DitherLogoEffect, DitherLogoSource, DitherLogoTone, DitherMatrix, DitherMediaEngine } from "../engine.slint";
 import { DitherTheme } from "../theme.slint";
 
 export component DitherLogo inherits Rectangle {
@@ -36,6 +36,6 @@ export component DitherLogo inherits Rectangle {
         height: 100%;
         image-fit: ImageFit.contain;
         image-rendering: pixelated;
-        source: DitherEngine.logo(root.source, root.columns, root.rows, root.logo-source, root.tone, root.effect, root.fill, root.outline, root.floor, root.matrix, root.ink, root.sweep);
+        source: DitherMediaEngine.logo(root.source, root.columns, root.rows, root.logo-source, root.tone, root.effect, root.fill, root.outline, root.floor, root.matrix, root.ink, root.sweep);
     }
 }

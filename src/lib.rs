@@ -43,17 +43,271 @@ pub use matrix::Matrix;
 #[doc(hidden)]
 pub use slint;
 
+/// Hands the dithered pixels to a Slint component by wiring the engine globals' callbacks.
+///
+/// `install!(window)` installs every group. `install!(window, core, text)` installs only the
+/// groups named, and links only their renderers. (Calling `field::register` yourself still links the
+/// built-in backgrounds, which share its registry.) The
+/// `.slint` file the app compiles must export the global of every group it installs:
+///
+/// | group       | global                 |
+/// |-------------|------------------------|
+/// | `core`      | `DitherEngine`         |
+/// | `text`      | `DitherTextEngine`     |
+/// | `charts`    | `DitherChartEngine`    |
+/// | `backdrops` | `DitherBackdropEngine` |
+/// | `world`     | `DitherWorldEngine`    |
+/// | `media`     | `DitherMediaEngine`    |
 #[macro_export]
 macro_rules! install {
-    ($component:expr) => {{
+    ($component:expr $(,)?) => {
+        $crate::install!($component, core, text, charts, backdrops, world, media)
+    };
+    ($component:expr, $($group:ident),+ $(,)?) => {{
+        let component = &$component;
+        $($crate::__install_group!($group, component);)+
+    }};
+}
+
+#[doc(hidden)]
+pub fn __cells(count: i32) -> u32 {
+    count.max(0) as u32
+}
+
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __install_group {
+    (core, $component:ident) => {{
         use $crate::lively::{Hover, Idle, Layer, Press};
         use $crate::slint::{ComponentHandle as _, Model as _};
         use $crate::style::{FillEdge, FillVariant};
-        use $crate::{Matrix, bloom::Bloom, diffuse::Method, glow::Glow, render};
+        use $crate::{Matrix, __cells as cells, glow::Glow, render};
 
-        fn cells(count: i32) -> u32 {
-            count.max(0) as u32
+        let engine = $component.global::<DitherEngine>();
+
+        engine.on_linear_gradient(|columns, rows, angle, from, to, matrix, palette, levels| {
+            let matrix = Matrix::ALL[matrix as usize];
+            let palette = palette.iter().collect();
+            let options = render::GradientOptions { angle, from, to, matrix, palette, levels: cells(levels) };
+            render::linear_gradient(cells(columns), cells(rows), &options)
+        });
+        engine.on_fill(|columns, rows, variant, edge, length, from, to, matrix, color, frame| {
+            let options = render::FillOptions {
+                variant: FillVariant::ALL[variant as usize],
+                edge: FillEdge::ALL[edge as usize],
+                length,
+                from,
+                to,
+                matrix: Matrix::ALL[matrix as usize],
+                color,
+                frame,
+            };
+            render::fill(cells(columns), cells(rows), &options)
+        });
+        engine.on_rule(|columns, rows, vertical, fade_start, fade_end, fade, strength, variant, matrix, color| {
+            let options = render::RuleOptions {
+                vertical,
+                fade_start,
+                fade_end,
+                fade,
+                strength,
+                variant: FillVariant::ALL[variant as usize],
+                matrix: Matrix::ALL[matrix as usize],
+                color,
+            };
+            render::rule(cells(columns), cells(rows), &options)
+        });
+        engine.on_slider_fill(|columns, rows, end, hot, matrix, color| {
+            let options = render::SliderOptions {
+                start: 0,
+                end,
+                both: false,
+                hot,
+                matrix: Matrix::ALL[matrix as usize],
+                color,
+            };
+            render::slider_fill(cells(columns), cells(rows), &options)
+        });
+        engine.on_slider_range_fill(|columns, rows, start, end, both, hot, matrix, color| {
+            let options = render::SliderOptions {
+                start,
+                end,
+                both,
+                hot,
+                matrix: Matrix::ALL[matrix as usize],
+                color,
+            };
+            render::slider_fill(cells(columns), cells(rows), &options)
+        });
+        engine.on_avatar(|name, fill, color| $crate::avatar::avatar(&name, FillVariant::ALL[fill as usize], color));
+        engine.on_avatar_hue(|name| $crate::avatar::hue(&name) as i32);
+        engine.on_loader(|variant, height, cell, time, matrix, color| {
+            $crate::loader::loader($crate::loader::Variant::ALL[variant as usize], height, cell, time, Matrix::ALL[matrix as usize], color)
+        });
+        engine.on_skeleton(|columns, rows, cell, fill, animation, phase, matrix, color| {
+            let options = $crate::skeleton::SkeletonOptions {
+                cell,
+                fill: FillVariant::ALL[fill as usize],
+                animation: $crate::skeleton::Animation::ALL[animation as usize],
+                phase,
+                matrix: Matrix::ALL[matrix as usize],
+                color,
+            };
+            $crate::skeleton::skeleton(cells(columns), cells(rows), &options)
+        });
+        engine.on_empty(|illustration, backdrop, matrix, color| {
+            let layer = if backdrop { $crate::empty::Layer::Backdrop } else { $crate::empty::Layer::Object };
+            $crate::empty::empty($crate::empty::Illustration::ALL[illustration as usize], layer, Matrix::ALL[matrix as usize], color)
+        });
+        engine.on_progress_spans(|parts, max| {
+            let values: Vec<f32> = parts.iter().map(|part| part.value).collect();
+            let spans: Vec<DitherProgressSpan> =
+                $crate::progress::spans(&values, max).into_iter().map(|span| DitherProgressSpan { start: span.start, share: span.share }).collect();
+            $crate::slint::ModelRc::new($crate::slint::VecModel::from(spans))
+        });
+        engine.on_progress_total(|parts| {
+            let values: Vec<f32> = parts.iter().map(|part| part.value).collect();
+            $crate::progress::total(&values)
+        });
+        engine.on_card_glow(|columns, rows, glow, reach, strength, boost, rim, radius, fill, matrix, color| {
+            let options = $crate::glow::GlowOptions {
+                glow: Glow::ALL[glow as usize],
+                reach,
+                strength,
+                boost,
+                rim,
+                radius,
+                fill: FillVariant::ALL[fill as usize],
+                matrix: Matrix::ALL[matrix as usize],
+                color,
+            };
+            $crate::glow::card_glow(cells(columns), cells(rows), &options)
+        });
+        engine.on_card_sparkles(|columns, rows, cell, tick, glow, reach, color| {
+            let layer = Layer::new(columns, rows, 1.0, color, Matrix::Bayer4);
+            $crate::lively::glow_sparkles(&layer, cell, tick, Glow::ALL[glow as usize], reach)
+        });
+        engine.on_mix(render::mix);
+        engine.on_hover(|kind, columns, rows, t, x, y, level, strength, color, matrix| {
+            let layer = Layer::new(columns, rows, strength, color, Matrix::ALL[matrix as usize]);
+            $crate::lively::hover(Hover::ALL[kind as usize], &layer, t, (x, y), level)
+        });
+        engine.on_press(|kind, columns, rows, t, x, y, seed, strength, color, matrix| {
+            let layer = Layer::new(columns, rows, strength, color, Matrix::ALL[matrix as usize]);
+            $crate::lively::press(Press::ALL[kind as usize], &layer, t, (x, y), seed)
+        });
+        engine.on_idle(|kind, columns, rows, t, strength, color, cell, matrix| {
+            let layer = Layer::new(columns, rows, strength, color, Matrix::ALL[matrix as usize]);
+            $crate::lively::idle(Idle::ALL[kind as usize], &layer, t, cell)
+        });
+        engine.on_tabs_indicator(|columns, rows, cell, variant, kind, color, fx, fy, fw, fh, tx, ty, tw, th, progress| {
+            let variant = match variant {
+                DitherTabsVariant::Pill => $crate::tabs::TabsVariant::Pill,
+                DitherTabsVariant::Underline => $crate::tabs::TabsVariant::Underline,
+            };
+            let from = $crate::tabs::BoxRect { x: fx, y: fy, w: fw, h: fh };
+            let to = $crate::tabs::BoxRect { x: tx, y: ty, w: tw, h: th };
+            $crate::tabs::tabs_indicator(&$crate::tabs::Indicator {
+                columns: cells(columns),
+                rows: cells(rows),
+                cell,
+                variant,
+                matrix: Matrix::ALL[kind as usize],
+                color,
+                from,
+                to,
+                progress,
+            })
+        });
+    }};
+    (text, $component:ident) => {{
+        use $crate::slint::ComponentHandle as _;
+        use $crate::{Matrix, __cells as cells};
+
+        fn dissolve_spec(spec: &DitherDissolveSpec) -> $crate::text::Dissolve {
+            $crate::text::Dissolve {
+                duration: spec.duration,
+                stagger: spec.stagger,
+                delay: spec.delay,
+                matrix: Matrix::ALL[spec.matrix as usize],
+                fill: match spec.fill {
+                    DitherDissolveFill::Solid => $crate::text::DissolveFill::Solid,
+                    DitherDissolveFill::Gradient => $crate::text::DissolveFill::Gradient,
+                    DitherDissolveFill::Dotted => $crate::text::DissolveFill::Dotted,
+                    DitherDissolveFill::Hatched => $crate::text::DissolveFill::Hatched,
+                },
+                level: spec.level,
+                showing: spec.showing,
+            }
         }
+
+        fn scramble_spec(spec: &DitherScrambleSpec) -> $crate::text::Scramble {
+            $crate::text::Scramble {
+                mode: match spec.mode {
+                    DitherScrambleMode::Dither => $crate::text::ScrambleMode::Dither,
+                    DitherScrambleMode::Blocks => $crate::text::ScrambleMode::Blocks,
+                    DitherScrambleMode::Glyphs => $crate::text::ScrambleMode::Glyphs,
+                },
+                duration: spec.duration,
+                stagger: spec.stagger,
+                delay: spec.delay,
+                rate: spec.rate,
+            }
+        }
+
+        let engine = $component.global::<DitherTextEngine>();
+
+        engine.on_text_cell(|font_size| $crate::text::cell_for(font_size));
+        engine.on_text_ink(|columns, rows, ink, time, backdrop| {
+            let ink = $crate::text::Ink {
+                fill: match ink.fill {
+                    DitherTextFill::Gradient => $crate::text::InkFill::Gradient,
+                    DitherTextFill::Noise => $crate::text::InkFill::Noise,
+                    DitherTextFill::Dotted => $crate::text::InkFill::Dotted,
+                    DitherTextFill::Hatched => $crate::text::InkFill::Hatched,
+                    DitherTextFill::Solid => $crate::text::InkFill::Solid,
+                },
+                direction: ink.direction,
+                scale: ink.scale,
+                from: ink.from,
+                to: ink.to,
+                ghost: (ink.ghost >= 0.0).then_some(ink.ghost),
+                matrix: Matrix::ALL[ink.matrix as usize],
+            };
+            $crate::text::ink_overlay(cells(columns), cells(rows), &ink, time, backdrop)
+        });
+        engine.on_dissolve_units(|text, word| {
+            let units: Vec<DitherDissolveUnit> = $crate::text::units(&text, word).into_iter().map(|(text, index)| DitherDissolveUnit { text: text.into(), index: index.map_or(-1, |index| index as i32) }).collect();
+            $crate::slint::ModelRc::new($crate::slint::VecModel::from(units))
+        });
+        engine.on_dissolve_ranks(|count, order| {
+            let order = match order {
+                DitherDissolveOrder::Start => $crate::text::DissolveOrder::Start,
+                DitherDissolveOrder::End => $crate::text::DissolveOrder::End,
+                DitherDissolveOrder::Center => $crate::text::DissolveOrder::Center,
+                DitherDissolveOrder::Edges => $crate::text::DissolveOrder::Edges,
+                DitherDissolveOrder::Random => $crate::text::DissolveOrder::Random,
+            };
+            $crate::slint::ModelRc::new($crate::slint::VecModel::from($crate::text::ranks(count.max(0) as usize, order)))
+        });
+        engine.on_dissolve_step(|elapsed, rank, spec| $crate::text::dissolve_step(elapsed, rank, &dissolve_spec(&spec)) as i32);
+        engine.on_dissolve_overlay(|columns, rows, step, spec, backdrop| $crate::text::dissolve_overlay(cells(columns), cells(rows), step.max(0) as usize, &dissolve_spec(&spec), backdrop));
+        engine.on_dissolve_steps(|matrix| $crate::text::dissolve_steps(Matrix::ALL[matrix as usize]) as i32);
+        engine.on_scramble_slots(|text, from, keep_same, elapsed, spec, characters| {
+            let pool = $crate::text::glyph_pool(&text, &characters);
+            let slots: Vec<DitherScrambleSlot> = $crate::text::slots(&text, &from, keep_same, elapsed, &scramble_spec(&spec), &pool)
+                .into_iter()
+                .map(|slot| DitherScrambleSlot { character: slot.character.into(), phase: slot.phase as i32, level: slot.level, glyph: slot.glyph.into() })
+                .collect();
+            $crate::slint::ModelRc::new($crate::slint::VecModel::from(slots))
+        });
+        engine.on_scramble_block(|columns, rows, level, color| $crate::text::block_overlay(cells(columns), cells(rows), level, color));
+        engine.on_scramble_settled(|text, from, keep_same, elapsed, spec| $crate::text::settled(&text, &from, keep_same, elapsed, &scramble_spec(&spec)));
+    }};
+    (charts, $component:ident) => {{
+        use $crate::slint::{ComponentHandle as _, Model as _};
+        use $crate::style::FillVariant;
+        use $crate::{Matrix, __cells as cells, bloom::Bloom};
 
         fn trend_frame(frame: &DitherTrendFrame) -> $crate::trend::Frame {
             $crate::trend::Frame {
@@ -171,37 +425,6 @@ macro_rules! install {
             }
         }
 
-        fn dissolve_spec(spec: &DitherDissolveSpec) -> $crate::text::Dissolve {
-            $crate::text::Dissolve {
-                duration: spec.duration,
-                stagger: spec.stagger,
-                delay: spec.delay,
-                matrix: Matrix::ALL[spec.matrix as usize],
-                fill: match spec.fill {
-                    DitherDissolveFill::Solid => $crate::text::DissolveFill::Solid,
-                    DitherDissolveFill::Gradient => $crate::text::DissolveFill::Gradient,
-                    DitherDissolveFill::Dotted => $crate::text::DissolveFill::Dotted,
-                    DitherDissolveFill::Hatched => $crate::text::DissolveFill::Hatched,
-                },
-                level: spec.level,
-                showing: spec.showing,
-            }
-        }
-
-        fn scramble_spec(spec: &DitherScrambleSpec) -> $crate::text::Scramble {
-            $crate::text::Scramble {
-                mode: match spec.mode {
-                    DitherScrambleMode::Dither => $crate::text::ScrambleMode::Dither,
-                    DitherScrambleMode::Blocks => $crate::text::ScrambleMode::Blocks,
-                    DitherScrambleMode::Glyphs => $crate::text::ScrambleMode::Glyphs,
-                },
-                duration: spec.duration,
-                stagger: spec.stagger,
-                delay: spec.delay,
-                rate: spec.rate,
-            }
-        }
-
         fn chart_of(categories: &$crate::slint::ModelRc<$crate::slint::SharedString>, spec: &DitherChartSpec) -> $crate::chart::Chart {
             $crate::chart::Chart {
                 band: spec.band,
@@ -226,113 +449,8 @@ macro_rules! install {
                 .collect()
         }
 
-        fn markers(markers: &$crate::slint::ModelRc<DitherMarker>) -> Vec<$crate::world::Marker> {
-            markers
-                .iter()
-                .map(|m| $crate::world::Marker { at: $crate::world::Place { lat: m.lat, lon: m.lon }, color: (m.color.alpha() > 0).then_some(m.color) })
-                .collect()
-        }
+        let engine = $component.global::<DitherChartEngine>();
 
-        fn routes(arcs: &$crate::slint::ModelRc<DitherArc>) -> Vec<$crate::world::Route> {
-            arcs.iter()
-                .map(|a| $crate::world::Route {
-                    from: $crate::world::Place { lat: a.from_lat, lon: a.from_lon },
-                    to: $crate::world::Place { lat: a.to_lat, lon: a.to_lon },
-                    color: (a.color.alpha() > 0).then_some(a.color),
-                })
-                .collect()
-        }
-
-        fn bounds(bounds: &DitherBounds) -> $crate::dot_map::Bounds {
-            $crate::dot_map::Bounds { north: bounds.north, south: bounds.south, west: bounds.west, east: bounds.east }
-        }
-
-        let engine = $component.global::<DitherEngine>();
-
-        engine.on_linear_gradient(|columns, rows, angle, from, to, matrix, palette, levels| {
-            let matrix = Matrix::ALL[matrix as usize];
-            let palette = palette.iter().collect();
-            let options = render::GradientOptions { angle, from, to, matrix, palette, levels: cells(levels) };
-            render::linear_gradient(cells(columns), cells(rows), &options)
-        });
-        engine.on_fill(|columns, rows, variant, edge, length, from, to, matrix, color, frame| {
-            let options = render::FillOptions {
-                variant: FillVariant::ALL[variant as usize],
-                edge: FillEdge::ALL[edge as usize],
-                length,
-                from,
-                to,
-                matrix: Matrix::ALL[matrix as usize],
-                color,
-                frame,
-            };
-            render::fill(cells(columns), cells(rows), &options)
-        });
-        engine.on_rule(|columns, rows, vertical, fade_start, fade_end, fade, strength, variant, matrix, color| {
-            let options = render::RuleOptions {
-                vertical,
-                fade_start,
-                fade_end,
-                fade,
-                strength,
-                variant: FillVariant::ALL[variant as usize],
-                matrix: Matrix::ALL[matrix as usize],
-                color,
-            };
-            render::rule(cells(columns), cells(rows), &options)
-        });
-        engine.on_slider_fill(|columns, rows, end, hot, matrix, color| {
-            let options = render::SliderOptions {
-                start: 0,
-                end,
-                both: false,
-                hot,
-                matrix: Matrix::ALL[matrix as usize],
-                color,
-            };
-            render::slider_fill(cells(columns), cells(rows), &options)
-        });
-        engine.on_slider_range_fill(|columns, rows, start, end, both, hot, matrix, color| {
-            let options = render::SliderOptions {
-                start,
-                end,
-                both,
-                hot,
-                matrix: Matrix::ALL[matrix as usize],
-                color,
-            };
-            render::slider_fill(cells(columns), cells(rows), &options)
-        });
-        engine.on_avatar(|name, fill, color| $crate::avatar::avatar(&name, FillVariant::ALL[fill as usize], color));
-        engine.on_avatar_hue(|name| $crate::avatar::hue(&name) as i32);
-        engine.on_loader(|variant, height, cell, time, matrix, color| {
-            $crate::loader::loader($crate::loader::Variant::ALL[variant as usize], height, cell, time, Matrix::ALL[matrix as usize], color)
-        });
-        engine.on_skeleton(|columns, rows, cell, fill, animation, phase, matrix, color| {
-            let options = $crate::skeleton::SkeletonOptions {
-                cell,
-                fill: FillVariant::ALL[fill as usize],
-                animation: $crate::skeleton::Animation::ALL[animation as usize],
-                phase,
-                matrix: Matrix::ALL[matrix as usize],
-                color,
-            };
-            $crate::skeleton::skeleton(cells(columns), cells(rows), &options)
-        });
-        engine.on_empty(|illustration, backdrop, matrix, color| {
-            let layer = if backdrop { $crate::empty::Layer::Backdrop } else { $crate::empty::Layer::Object };
-            $crate::empty::empty($crate::empty::Illustration::ALL[illustration as usize], layer, Matrix::ALL[matrix as usize], color)
-        });
-        engine.on_progress_spans(|parts, max| {
-            let values: Vec<f32> = parts.iter().map(|part| part.value).collect();
-            let spans: Vec<DitherProgressSpan> =
-                $crate::progress::spans(&values, max).into_iter().map(|span| DitherProgressSpan { start: span.start, share: span.share }).collect();
-            $crate::slint::ModelRc::new($crate::slint::VecModel::from(spans))
-        });
-        engine.on_progress_total(|parts| {
-            let values: Vec<f32> = parts.iter().map(|part| part.value).collect();
-            $crate::progress::total(&values)
-        });
         engine.on_trend_area(|values, frame, cell, style| {
             let values: Vec<f32> = values.iter().collect();
             let options = $crate::trend::AreaOptions {
@@ -437,49 +555,6 @@ macro_rules! install {
             }
         });
         engine.on_format_number(|value| $crate::stat::format_number(value).into());
-        engine.on_picture(|source, columns, rows, method, threshold, palette| {
-            let method = Method::ALL[method as usize];
-            let options = render::PictureOptions { method, threshold, palette: palette.iter().collect() };
-            render::picture(&source, cells(columns), cells(rows), &options)
-        });
-        engine.on_reveal(|source, columns, rows, method, threshold, palette, coarsest, progress, end| {
-            let method = Method::ALL[method as usize];
-            let options = render::PictureOptions { method, threshold, palette: palette.iter().collect() };
-            let end = match end {
-                DitherRevealEnd::Photo => $crate::reveal::RevealEnd::Photo,
-                DitherRevealEnd::Dither => $crate::reveal::RevealEnd::Dither,
-            };
-            let reveal = $crate::reveal::Reveal { coarsest: cells(coarsest), progress, end };
-            $crate::reveal::reveal(&source, cells(columns), cells(rows), &options, &reveal)
-        });
-        engine.on_logo(|source, columns, rows, logo_source, tone, effect, fill, outline, floor, matrix, color, sweep| {
-            let options = $crate::logo::LogoOptions {
-                source: match logo_source {
-                    DitherLogoSource::Alpha => $crate::logo::LogoSource::Alpha,
-                    DitherLogoSource::Dark => $crate::logo::LogoSource::Dark,
-                },
-                tone: match tone {
-                    DitherLogoTone::Mono => $crate::logo::LogoTone::Mono,
-                    DitherLogoTone::Original => $crate::logo::LogoTone::Original,
-                },
-                fill: FillVariant::ALL[fill as usize],
-                outline,
-                floor,
-                matrix: Matrix::ALL[matrix as usize],
-                color,
-                effect: match effect {
-                    DitherLogoEffect::None => $crate::logo::LogoEffect::None,
-                    DitherLogoEffect::Shimmer => $crate::logo::LogoEffect::Shimmer,
-                    DitherLogoEffect::Scan => $crate::logo::LogoEffect::Scan,
-                },
-                sweep,
-            };
-            $crate::logo::logo(&source, cells(columns), cells(rows), &options)
-        });
-        engine.on_logo_row(|logos, height, gap| {
-            $crate::logo::row_width(logos.iter().map(|item| (item.source.size().width, item.source.size().height)), height, gap)
-        });
-        engine.on_logo_width(|source, height| $crate::logo::logo_width((source.size().width, source.size().height), height));
         engine.on_treemap_layout(|items, capacity, progress| {
             let values: Vec<f32> = items.iter().map(|item| item.value).collect();
             let remainder = items.iter().position(|item| item.remainder);
@@ -694,70 +769,13 @@ macro_rules! install {
         });
         engine.on_radar_image(|axes, series, colors, spec, scale, focus| $crate::radar::image(axes.row_count(), &radar_series(&series, Some(&colors)), &radar_spec(&spec), scale, usize::try_from(focus).ok()));
         engine.on_radar_axis(|axes, x, y, side| $crate::radar::axis_at(axes.max(1) as usize, $crate::radar::Vec2 { x, y }, side).map_or(-1, |axis| axis as i32));
-        engine.on_text_cell(|font_size| $crate::text::cell_for(font_size));
-        engine.on_text_ink(|columns, rows, ink, time, backdrop| {
-            let ink = $crate::text::Ink {
-                fill: match ink.fill {
-                    DitherTextFill::Gradient => $crate::text::InkFill::Gradient,
-                    DitherTextFill::Noise => $crate::text::InkFill::Noise,
-                    DitherTextFill::Dotted => $crate::text::InkFill::Dotted,
-                    DitherTextFill::Hatched => $crate::text::InkFill::Hatched,
-                    DitherTextFill::Solid => $crate::text::InkFill::Solid,
-                },
-                direction: ink.direction,
-                scale: ink.scale,
-                from: ink.from,
-                to: ink.to,
-                ghost: (ink.ghost >= 0.0).then_some(ink.ghost),
-                matrix: Matrix::ALL[ink.matrix as usize],
-            };
-            $crate::text::ink_overlay(cells(columns), cells(rows), &ink, time, backdrop)
-        });
-        engine.on_dissolve_units(|text, word| {
-            let units: Vec<DitherDissolveUnit> = $crate::text::units(&text, word).into_iter().map(|(text, index)| DitherDissolveUnit { text: text.into(), index: index.map_or(-1, |index| index as i32) }).collect();
-            $crate::slint::ModelRc::new($crate::slint::VecModel::from(units))
-        });
-        engine.on_dissolve_ranks(|count, order| {
-            let order = match order {
-                DitherDissolveOrder::Start => $crate::text::DissolveOrder::Start,
-                DitherDissolveOrder::End => $crate::text::DissolveOrder::End,
-                DitherDissolveOrder::Center => $crate::text::DissolveOrder::Center,
-                DitherDissolveOrder::Edges => $crate::text::DissolveOrder::Edges,
-                DitherDissolveOrder::Random => $crate::text::DissolveOrder::Random,
-            };
-            $crate::slint::ModelRc::new($crate::slint::VecModel::from($crate::text::ranks(count.max(0) as usize, order)))
-        });
-        engine.on_dissolve_step(|elapsed, rank, spec| $crate::text::dissolve_step(elapsed, rank, &dissolve_spec(&spec)) as i32);
-        engine.on_dissolve_overlay(|columns, rows, step, spec, backdrop| $crate::text::dissolve_overlay(cells(columns), cells(rows), step.max(0) as usize, &dissolve_spec(&spec), backdrop));
-        engine.on_dissolve_steps(|matrix| $crate::text::dissolve_steps(Matrix::ALL[matrix as usize]) as i32);
-        engine.on_scramble_slots(|text, from, keep_same, elapsed, spec, characters| {
-            let pool = $crate::text::glyph_pool(&text, &characters);
-            let slots: Vec<DitherScrambleSlot> = $crate::text::slots(&text, &from, keep_same, elapsed, &scramble_spec(&spec), &pool)
-                .into_iter()
-                .map(|slot| DitherScrambleSlot { character: slot.character.into(), phase: slot.phase as i32, level: slot.level, glyph: slot.glyph.into() })
-                .collect();
-            $crate::slint::ModelRc::new($crate::slint::VecModel::from(slots))
-        });
-        engine.on_scramble_block(|columns, rows, level, color| $crate::text::block_overlay(cells(columns), cells(rows), level, color));
-        engine.on_scramble_settled(|text, from, keep_same, elapsed, spec| $crate::text::settled(&text, &from, keep_same, elapsed, &scramble_spec(&spec)));
-        engine.on_card_glow(|columns, rows, glow, reach, strength, boost, rim, radius, fill, matrix, color| {
-            let options = $crate::glow::GlowOptions {
-                glow: Glow::ALL[glow as usize],
-                reach,
-                strength,
-                boost,
-                rim,
-                radius,
-                fill: FillVariant::ALL[fill as usize],
-                matrix: Matrix::ALL[matrix as usize],
-                color,
-            };
-            $crate::glow::card_glow(cells(columns), cells(rows), &options)
-        });
-        engine.on_card_sparkles(|columns, rows, cell, tick, glow, reach, color| {
-            let layer = Layer::new(columns, rows, 1.0, color, Matrix::Bayer4);
-            $crate::lively::glow_sparkles(&layer, cell, tick, Glow::ALL[glow as usize], reach)
-        });
+    }};
+    (backdrops, $component:ident) => {{
+        use $crate::slint::{ComponentHandle as _, Model as _};
+        use $crate::{Matrix, __cells as cells};
+
+        let engine = $component.global::<DitherBackdropEngine>();
+
         engine.on_shader(|field, columns, rows, time, params, palette, matrix, levels| {
             let Some(field) = $crate::field::lookup(&field) else {
                 return $crate::slint::Image::default();
@@ -774,6 +792,39 @@ macro_rules! install {
                 levels: cells(levels),
             })
         });
+        engine.on_random_beams(|| {
+            let colors: Vec<$crate::slint::Color> =
+                $crate::color::random_pair().into_iter().map(|[r, g, b, a]| $crate::slint::Color::from_argb_f32(a, r, g, b)).collect();
+            $crate::slint::ModelRc::new($crate::slint::VecModel::from(colors))
+        });
+    }};
+    (world, $component:ident) => {{
+        use $crate::slint::{ComponentHandle as _, Model as _};
+        use $crate::{Matrix, __cells as cells};
+
+        fn markers(markers: &$crate::slint::ModelRc<DitherMarker>) -> Vec<$crate::world::Marker> {
+            markers
+                .iter()
+                .map(|m| $crate::world::Marker { at: $crate::world::Place { lat: m.lat, lon: m.lon }, color: (m.color.alpha() > 0).then_some(m.color) })
+                .collect()
+        }
+
+        fn routes(arcs: &$crate::slint::ModelRc<DitherArc>) -> Vec<$crate::world::Route> {
+            arcs.iter()
+                .map(|a| $crate::world::Route {
+                    from: $crate::world::Place { lat: a.from_lat, lon: a.from_lon },
+                    to: $crate::world::Place { lat: a.to_lat, lon: a.to_lon },
+                    color: (a.color.alpha() > 0).then_some(a.color),
+                })
+                .collect()
+        }
+
+        fn bounds(bounds: &DitherBounds) -> $crate::dot_map::Bounds {
+            $crate::dot_map::Bounds { north: bounds.north, south: bounds.south, west: bounds.west, east: bounds.east }
+        }
+
+        let engine = $component.global::<DitherWorldEngine>();
+
         engine.on_globe(|columns, rows, view, style, markers_in, arcs_in| {
             let (markers, arcs) = (markers(&markers_in), routes(&arcs_in));
             let globe = $crate::globe::Globe {
@@ -804,44 +855,65 @@ macro_rules! install {
             $crate::dot_map::dot_map(&map, cells(scale), animated.then_some(time))
         });
         engine.on_dot_map_rows(|columns, area| $crate::dot_map::Grid::new(cells(columns), bounds(&area)).rows as i32);
-        engine.on_mix(render::mix);
-        engine.on_random_beams(|| {
-            let colors: Vec<$crate::slint::Color> =
-                $crate::color::random_pair().into_iter().map(|[r, g, b, a]| $crate::slint::Color::from_argb_f32(a, r, g, b)).collect();
-            $crate::slint::ModelRc::new($crate::slint::VecModel::from(colors))
-        });
-        engine.on_hover(|kind, columns, rows, t, x, y, level, strength, color, matrix| {
-            let layer = Layer::new(columns, rows, strength, color, Matrix::ALL[matrix as usize]);
-            $crate::lively::hover(Hover::ALL[kind as usize], &layer, t, (x, y), level)
-        });
-        engine.on_press(|kind, columns, rows, t, x, y, seed, strength, color, matrix| {
-            let layer = Layer::new(columns, rows, strength, color, Matrix::ALL[matrix as usize]);
-            $crate::lively::press(Press::ALL[kind as usize], &layer, t, (x, y), seed)
-        });
-        engine.on_idle(|kind, columns, rows, t, strength, color, cell, matrix| {
-            let layer = Layer::new(columns, rows, strength, color, Matrix::ALL[matrix as usize]);
-            $crate::lively::idle(Idle::ALL[kind as usize], &layer, t, cell)
-        });
-        engine.on_tabs_indicator(|columns, rows, cell, variant, kind, color, fx, fy, fw, fh, tx, ty, tw, th, progress| {
-            let variant = match variant {
-                DitherTabsVariant::Pill => $crate::tabs::TabsVariant::Pill,
-                DitherTabsVariant::Underline => $crate::tabs::TabsVariant::Underline,
-            };
-            let from = $crate::tabs::BoxRect { x: fx, y: fy, w: fw, h: fh };
-            let to = $crate::tabs::BoxRect { x: tx, y: ty, w: tw, h: th };
-            $crate::tabs::tabs_indicator(&$crate::tabs::Indicator {
-                columns: cells(columns),
-                rows: cells(rows),
-                cell,
-                variant,
-                matrix: Matrix::ALL[kind as usize],
-                color,
-                from,
-                to,
-                progress,
-            })
-        });
     }};
+    (media, $component:ident) => {{
+        use $crate::slint::{ComponentHandle as _, Model as _};
+        use $crate::style::FillVariant;
+        use $crate::{Matrix, __cells as cells, diffuse::Method, render};
+
+        let engine = $component.global::<DitherMediaEngine>();
+
+        engine.on_picture(|source, columns, rows, method, threshold, palette| {
+            let method = Method::ALL[method as usize];
+            let options = render::PictureOptions { method, threshold, palette: palette.iter().collect() };
+            render::picture(&source, cells(columns), cells(rows), &options)
+        });
+        engine.on_reveal(|source, columns, rows, method, threshold, palette, coarsest, progress, end| {
+            let method = Method::ALL[method as usize];
+            let options = render::PictureOptions { method, threshold, palette: palette.iter().collect() };
+            let end = match end {
+                DitherRevealEnd::Photo => $crate::reveal::RevealEnd::Photo,
+                DitherRevealEnd::Dither => $crate::reveal::RevealEnd::Dither,
+            };
+            let reveal = $crate::reveal::Reveal { coarsest: cells(coarsest), progress, end };
+            $crate::reveal::reveal(&source, cells(columns), cells(rows), &options, &reveal)
+        });
+        engine.on_logo(|source, columns, rows, logo_source, tone, effect, fill, outline, floor, matrix, color, sweep| {
+            let options = $crate::logo::LogoOptions {
+                source: match logo_source {
+                    DitherLogoSource::Alpha => $crate::logo::LogoSource::Alpha,
+                    DitherLogoSource::Dark => $crate::logo::LogoSource::Dark,
+                },
+                tone: match tone {
+                    DitherLogoTone::Mono => $crate::logo::LogoTone::Mono,
+                    DitherLogoTone::Original => $crate::logo::LogoTone::Original,
+                },
+                fill: FillVariant::ALL[fill as usize],
+                outline,
+                floor,
+                matrix: Matrix::ALL[matrix as usize],
+                color,
+                effect: match effect {
+                    DitherLogoEffect::None => $crate::logo::LogoEffect::None,
+                    DitherLogoEffect::Shimmer => $crate::logo::LogoEffect::Shimmer,
+                    DitherLogoEffect::Scan => $crate::logo::LogoEffect::Scan,
+                },
+                sweep,
+            };
+            $crate::logo::logo(&source, cells(columns), cells(rows), &options)
+        });
+        engine.on_logo_row(|logos, height, gap| {
+            $crate::logo::row_width(logos.iter().map(|item| (item.source.size().width, item.source.size().height)), height, gap)
+        });
+        engine.on_logo_width(|source, height| $crate::logo::logo_width((source.size().width, source.size().height), height));
+    }};
+    ($other:ident, $component:ident) => {
+        ::core::compile_error!(::core::concat!(
+            "unknown dither_slint::install! group `",
+            ::core::stringify!($other),
+            "`; expected one of: core, text, charts, backdrops, world, media"
+        ))
+    };
 }
 
 use std::collections::HashMap;

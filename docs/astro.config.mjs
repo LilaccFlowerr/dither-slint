@@ -24,6 +24,7 @@ export default defineConfig({
 						{ label: 'Importing', slug: 'guides/importing' },
 						{ label: 'Theming', slug: 'guides/theming' },
 						{ label: 'Troubleshooting', slug: 'guides/troubleshooting' },
+						{ label: 'Changelog', slug: 'guides/changelog' },
 						{ label: 'Credits', slug: 'guides/credits' },
 					],
 				},

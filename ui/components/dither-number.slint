@@ -1,4 +1,4 @@
-import { DitherEngine, DitherMatrix, DitherNumberGlyph, DitherNumberRoll } from "../engine.slint";
+import { DitherChartEngine, DitherEngine, DitherMatrix, DitherNumberGlyph, DitherNumberRoll } from "../engine.slint";
 import { DitherTheme } from "../theme.slint";
 
 export enum DitherNumberSize { sm, md, lg, xl, display }
@@ -47,12 +47,12 @@ export component DitherNumber {
         stagger: root.stagger,
     };
     property <float> elapsed: root.animate ? root.clock : 1000000;
-    property <[DitherNumberGlyph]> glyphs: DitherEngine.number-glyphs(root.roll, root.elapsed);
+    property <[DitherNumberGlyph]> glyphs: DitherChartEngine.number-glyphs(root.roll, root.elapsed);
 
     preferred-width: row.preferred-width;
     preferred-height: root.line;
     accessible-role: AccessibleRole.text;
-    accessible-label: "\{root.prefix}\{DitherEngine.format-decimals(root.value, root.decimals)}\{root.suffix}";
+    accessible-label: "\{root.prefix}\{DitherChartEngine.format-decimals(root.value, root.decimals)}\{root.suffix}";
 
     init => {
         root.shown-to = root.value;
@@ -67,7 +67,7 @@ export component DitherNumber {
 
     Timer {
         interval: 16ms;
-        running: root.animate && root.clock < DitherEngine.number-length(root.roll);
+        running: root.animate && root.clock < DitherChartEngine.number-length(root.roll);
         triggered => {
             if root.started < 0ms {
                 root.started = animation-tick();
@@ -136,7 +136,7 @@ export component DitherNumber {
                     height: root.edge-rows * root.step;
                     image-fit: ImageFit.fill;
                     image-rendering: pixelated;
-                    source: DitherEngine.number-edge(root.edge-columns, root.edge-rows, root.matrix, root.background);
+                    source: DitherChartEngine.number-edge(root.edge-columns, root.edge-rows, root.matrix, root.background);
                 }
             }
         }

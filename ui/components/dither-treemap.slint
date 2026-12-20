@@ -1,4 +1,4 @@
-import { DitherEdge, DitherEngine, DitherFill, DitherMatrix, DitherTreemapItem, DitherTreemapLayout, DitherTreemapTile } from "../engine.slint";
+import { DitherChartEngine, DitherEdge, DitherEngine, DitherFill, DitherMatrix, DitherTreemapItem, DitherTreemapLayout, DitherTreemapTile } from "../engine.slint";
 import { DitherPalette, DitherTheme } from "../theme.slint";
 
 export enum DitherTreemapSpotlight { opacity, none }
@@ -60,7 +60,7 @@ component TreemapTile inherits Rectangle {
                 overflow: elide;
             }
             Text {
-                text: DitherEngine.treemap-format(root.tile.value) + root.unit;
+                text: DitherChartEngine.treemap-format(root.tile.value) + root.unit;
                 color: root.ink;
                 font-size: 12px;
                 font-weight: 600;
@@ -89,7 +89,7 @@ component TreemapTile inherits Rectangle {
             overflow: elide;
         }
         Text {
-            text: DitherEngine.treemap-format(root.tile.value) + root.unit;
+            text: DitherChartEngine.treemap-format(root.tile.value) + root.unit;
             color: root.ink;
             font-size: root.tile.h <= root.short ? 11px : 12px;
             font-weight: 600;
@@ -146,7 +146,7 @@ export component DitherTreemap inherits Rectangle {
     property <bool> done: root.progress >= 1;
     property <float> percent: root.layout.capacity > 0 ? Math.min(100, Math.round(root.layout.used / root.layout.capacity * 100)) : 0;
     property <float> hovered-share: root.hovered >= 0 && root.layout.capacity > 0 ? Math.round(root.layout.tiles[root.hovered].value / root.layout.capacity * 100) : 0;
-    property <DitherTreemapLayout> layout: DitherEngine.treemap-layout(root.items, root.capacity, root.progress);
+    property <DitherTreemapLayout> layout: DitherChartEngine.treemap-layout(root.items, root.capacity, root.progress);
 
     function replay() {
         root.started = animation-tick();
@@ -204,7 +204,7 @@ export component DitherTreemap inherits Rectangle {
             }
             Rectangle { }
             if root.readout: Text {
-                text: DitherEngine.treemap-format(root.layout.used) + root.unit + " / " + DitherEngine.treemap-format(root.layout.capacity) + root.unit;
+                text: DitherChartEngine.treemap-format(root.layout.used) + root.unit + " / " + DitherChartEngine.treemap-format(root.layout.capacity) + root.unit;
                 color: DitherTheme.foreground.with-alpha(0.7);
                 font-size: 12px;
                 vertical-alignment: center;
@@ -269,7 +269,7 @@ export component DitherTreemap inherits Rectangle {
                 border-color: DitherTheme.foreground.with-alpha(0.2);
 
                 tip := Text {
-                    text: root.items[root.hovered].label + "  " + DitherEngine.treemap-format(root.layout.tiles[root.hovered].value) + root.unit + "  (" + root.hovered-share + "%)" + (root.items[root.hovered].detail != "" ? "  ·  " + root.items[root.hovered].detail : "");
+                    text: root.items[root.hovered].label + "  " + DitherChartEngine.treemap-format(root.layout.tiles[root.hovered].value) + root.unit + "  (" + root.hovered-share + "%)" + (root.items[root.hovered].detail != "" ? "  ·  " + root.items[root.hovered].detail : "");
                     color: DitherTheme.foreground;
                     font-size: 12px;
                     overflow: elide;
@@ -282,7 +282,7 @@ export component DitherTreemap inherits Rectangle {
 
             Text {
                 text: root.hovered >= 0
-                    ? root.items[root.hovered].label + ": " + DitherEngine.treemap-format(root.layout.tiles[root.hovered].value) + root.unit + " (" + root.hovered-share + "% of total)"
+                    ? root.items[root.hovered].label + ": " + DitherChartEngine.treemap-format(root.layout.tiles[root.hovered].value) + root.unit + " (" + root.hovered-share + "% of total)"
                     : root.status;
                 color: DitherTheme.foreground.with-alpha(0.7);
                 font-size: 12px;

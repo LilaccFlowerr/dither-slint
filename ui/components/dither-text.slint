@@ -1,4 +1,4 @@
-import { DitherEngine, DitherMatrix, DitherTextFill, DitherTextInk } from "../engine.slint";
+import { DitherMatrix, DitherTextEngine, DitherTextFill, DitherTextInk } from "../engine.slint";
 import { DitherTheme } from "../theme.slint";
 
 export component DitherText inherits Rectangle {
@@ -18,7 +18,7 @@ export component DitherText inherits Rectangle {
     in property <bool> animated: DitherTheme.animated;
     in property <float> speed: 1;
 
-    property <length> step: root.cell > 0px ? Math.max(1phx, Math.round(root.cell / 1phx) * 1phx) : DitherEngine.text-cell(root.font-size / 1px) * 1px;
+    property <length> step: root.cell > 0px ? Math.max(1phx, Math.round(root.cell / 1phx) * 1phx) : DitherTextEngine.text-cell(root.font-size / 1px) * 1px;
     property <int> columns: Math.ceil(root.width / root.step);
     property <int> rows: Math.ceil(root.height / root.step);
     property <float> time: 0;
@@ -45,6 +45,6 @@ export component DitherText inherits Rectangle {
         height: 100%;
         image-fit: ImageFit.fill;
         image-rendering: pixelated;
-        source: DitherEngine.text-ink(root.columns, root.rows, { fill: root.fill, direction: root.direction, scale: root.scale, from: root.from, to: root.to, ghost: root.ghost, matrix: root.matrix }, root.time, root.backdrop);
+        source: DitherTextEngine.text-ink(root.columns, root.rows, { fill: root.fill, direction: root.direction, scale: root.scale, from: root.from, to: root.to, ghost: root.ghost, matrix: root.matrix }, root.time, root.backdrop);
     }
 }

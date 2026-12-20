@@ -1,4 +1,4 @@
-import { DitherEngine, DitherMatrix, DitherRadarGrid, DitherRadarLayout, DitherRadarSeries, DitherRadarSpec } from "../engine.slint";
+import { DitherChartEngine, DitherEngine, DitherMatrix, DitherRadarGrid, DitherRadarLayout, DitherRadarSeries, DitherRadarSpec } from "../engine.slint";
 import { DitherPalette, DitherTheme } from "../theme.slint";
 
 export component DitherRadarChart inherits Rectangle {
@@ -19,7 +19,7 @@ export component DitherRadarChart inherits Rectangle {
     property <length> side: Math.min(root.size, root.width);
     property <length> centre: root.side / 2;
     property <DitherRadarSpec> spec: { side: root.side / 1px, cell: root.cell / 1px, max: root.max, rings: root.rings, grid: root.grid, matrix: root.matrix };
-    property <DitherRadarLayout> layout: DitherEngine.radar-layout(root.axes, root.series, root.spec);
+    property <DitherRadarLayout> layout: DitherChartEngine.radar-layout(root.axes, root.series, root.spec);
     property <[color]> colors: [root.color-of(0), root.color-of(1), root.color-of(2), root.color-of(3), root.color-of(4), root.color-of(5), root.color-of(6), root.color-of(7)];
     property <float> grow: root.animated ? 0 : 1;
     property <float> grow-steps: 24;
@@ -85,7 +85,7 @@ export component DitherRadarChart inherits Rectangle {
             height: root.side;
             image-fit: ImageFit.contain;
             image-rendering: pixelated;
-            source: DitherEngine.radar-image(root.axes, root.series, root.colors, root.spec, Math.round(root.grow * root.grow-steps) / root.grow-steps, root.spotlit);
+            source: DitherChartEngine.radar-image(root.axes, root.series, root.colors, root.spec, Math.round(root.grow * root.grow-steps) / root.grow-steps, root.spotlit);
         }
 
         for shape[index] in root.layout.shapes: Rectangle {
@@ -155,7 +155,7 @@ export component DitherRadarChart inherits Rectangle {
                         font-size: 12px;
                     }
                     Text {
-                        text: DitherEngine.chart-format(root.scrubbed < line.values.length ? line.values[root.scrubbed] : 0, root.unit);
+                        text: DitherChartEngine.chart-format(root.scrubbed < line.values.length ? line.values[root.scrubbed] : 0, root.unit);
                         color: DitherTheme.foreground;
                         font-size: 12px;
                         font-weight: 500;
@@ -169,7 +169,7 @@ export component DitherRadarChart inherits Rectangle {
             enabled: root.interactive;
             pointer-event(event) => {
                 if event.kind == PointerEventKind.move {
-                    root.scrubbed = DitherEngine.radar-axis(root.axes.length, self.mouse-x / 1px, self.mouse-y / 1px, root.side / 1px);
+                    root.scrubbed = DitherChartEngine.radar-axis(root.axes.length, self.mouse-x / 1px, self.mouse-y / 1px, root.side / 1px);
                 }
             }
             changed has-hover => {

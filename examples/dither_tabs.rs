@@ -233,6 +233,6 @@ slint::slint! {
 
 fn main() -> Result<(), slint::PlatformError> {
     let demo = Demo::new()?;
-    dither_slint::install!(demo);
+    dither_slint::install!(demo, core);
     demo.run()
 }

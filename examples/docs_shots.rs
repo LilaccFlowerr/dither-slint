@@ -12,7 +12,7 @@ mod support;
 
 slint::slint! {
     #[edition = "1.19"]
-    export { Shots, DitherEngine, DitherTheme } from "examples/gallery/docs-shots.slint";
+    export { Shots, DitherEngine, DitherTextEngine, DitherChartEngine, DitherBackdropEngine, DitherWorldEngine, DitherMediaEngine, DitherTheme } from "examples/gallery/docs-shots.slint";
 }
 
 const SCALE: u32 = 2;

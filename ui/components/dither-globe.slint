@@ -1,4 +1,4 @@
-import { DitherArc, DitherEngine, DitherMarker, DitherMatrix } from "../engine.slint";
+import { DitherArc, DitherMarker, DitherMatrix, DitherWorldEngine } from "../engine.slint";
 import { DitherPalette, DitherTheme } from "../theme.slint";
 
 export component DitherGlobe {
@@ -128,7 +128,7 @@ export component DitherGlobe {
         height: root.rows * root.step;
         image-fit: ImageFit.fill;
         image-rendering: pixelated;
-        source: DitherEngine.globe(
+        source: DitherWorldEngine.globe(
             root.columns,
             root.rows,
             { spin: root.start + root.spin, tilt: root.tilt + root.lean, time: root.animated ? root.elapsed : 0 },

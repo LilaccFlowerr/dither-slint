@@ -1,4 +1,4 @@
-import { DitherBloom, DitherEngine, DitherFill, DitherMatrix, DitherTrendFrame, DitherTrendPoint, DitherTrendShading } from "../engine.slint";
+import { DitherBloom, DitherChartEngine, DitherEngine, DitherFill, DitherMatrix, DitherTrendFrame, DitherTrendPoint, DitherTrendShading } from "../engine.slint";
 import { DitherTheme } from "../theme.slint";
 
 export struct DitherDomain {
@@ -27,7 +27,7 @@ export component DitherSparkline {
     property <bool> drawn: root.data.length > 1 && root.width > 0;
     property <int> columns: Math.ceil(root.width / root.unit);
     property <int> rows: Math.ceil(root.height / root.unit);
-    property <int> bloom-padding: DitherEngine.bloom-padding(root.bloom, root.unit / 1px);
+    property <int> bloom-padding: DitherChartEngine.bloom-padding(root.bloom, root.unit / 1px);
     property <DitherTrendFrame> frame: {
         width: root.width / 1px,
         height: root.height / 1px,
@@ -38,7 +38,7 @@ export component DitherSparkline {
         min: root.domain.min,
         max: root.domain.max,
     };
-    property <[DitherTrendPoint]> points: DitherEngine.trend-points(root.data, root.frame);
+    property <[DitherTrendPoint]> points: DitherChartEngine.trend-points(root.data, root.frame);
 
     property <int> active: -1;
     property <bool> glide;
@@ -52,7 +52,7 @@ export component DitherSparkline {
     preferred-width: 120px;
     preferred-height: 32px;
     accessible-role: AccessibleRole.groupbox;
-    accessible-label: DitherEngine.trend-summary(root.label, root.data);
+    accessible-label: DitherChartEngine.trend-summary(root.label, root.data);
 
     function pick(index: int, glide: bool) {
         root.glide = glide && root.active >= 0;
@@ -102,7 +102,7 @@ export component DitherSparkline {
             image-fit: ImageFit.fill;
             opacity: root.shown ? 1 : 0;
             animate opacity { duration: 500ms; easing: cubic-bezier(0.23, 1, 0.32, 1); }
-            source: DitherEngine.trend-bloom(root.data, root.frame, root.unit / 1px, { area: root.area, bloom: root.bloom, color: root.color });
+            source: DitherChartEngine.trend-bloom(root.data, root.frame, root.unit / 1px, { area: root.area, bloom: root.bloom, color: root.color });
         }
 
         if root.drawn && root.area: Image {
@@ -114,7 +114,7 @@ export component DitherSparkline {
             image-rendering: pixelated;
             opacity: root.shown ? 1 : 0;
             animate opacity { duration: 500ms; easing: cubic-bezier(0.23, 1, 0.32, 1); }
-            source: DitherEngine.trend-area(root.data, root.frame, root.unit / 1px, { fill: root.fill, shading: DitherTrendShading.near, level: root.level, matrix: root.matrix, color: root.color });
+            source: DitherChartEngine.trend-area(root.data, root.frame, root.unit / 1px, { fill: root.fill, shading: DitherTrendShading.near, level: root.level, matrix: root.matrix, color: root.color });
         }
 
         if root.drawn: Rectangle {
@@ -132,7 +132,7 @@ export component DitherSparkline {
                 height: root.height;
                 viewbox-width: root.width / 1px;
                 viewbox-height: root.height / 1px;
-                commands: DitherEngine.trend-line(root.data, root.frame);
+                commands: DitherChartEngine.trend-line(root.data, root.frame);
                 stroke: root.color;
                 stroke-width: 1.5px;
                 stroke-line-join: round;
@@ -168,7 +168,7 @@ export component DitherSparkline {
             readout := Text {
                 x: 6px;
                 y: 2px;
-                text: DitherEngine.format-compact(root.data[root.active]);
+                text: DitherChartEngine.format-compact(root.data[root.active]);
                 color: DitherTheme.foreground;
                 font-size: 10px;
                 font-family: "monospace";

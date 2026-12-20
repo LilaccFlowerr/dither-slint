@@ -67,4 +67,4 @@ A **palette** is a list of more than two colours that a dither moves through. In
 
 ## Where the dots come from
 
-The dots are drawn by a small engine written in Rust, not by Slint itself. That is why an app must connect the engine once with `dither_slint::install!`. Without it a component still lays out, but it is drawn flat, with no dots. [Quick start](../installation/) shows where the call goes.
+The dots are drawn by a small engine written in Rust, not by Slint itself. That is why an app must connect the engine once with `dither_slint::install!`. Without it a component is drawn flat, with no dots, and one that gets its size from the engine, such as DitherDotMap, collapses. The engine comes in six groups, such as `core`, `text` and `charts`, and each group is a global your window exports. [Quick start](../installation/) shows where the call goes and how to install only the groups you use.

@@ -9,11 +9,11 @@ dither-slint is a Slint library with a small Rust engine behind it, so it needs 
 
 ```toml
 [dependencies]
-dither-slint = "1"
+dither-slint = "2"
 slint = "1.18"
 
 [build-dependencies]
-dither-slint = "1"
+dither-slint = "2"
 slint-build = "1.18"
 
 [profile.dev.package."*"]
@@ -38,7 +38,14 @@ fn main() {
 
 ```slint
 import { DitherButton } from "@dither/lib.slint";
-export { DitherEngine } from "@dither/lib.slint";
+export {
+    DitherEngine,
+    DitherTextEngine,
+    DitherChartEngine,
+    DitherBackdropEngine,
+    DitherWorldEngine,
+    DitherMediaEngine,
+} from "@dither/lib.slint";
 
 export component AppWindow inherits Window {
     width: 320px;
@@ -53,7 +60,7 @@ export component AppWindow inherits Window {
 }
 ```
 
-You import every name you use, including enums such as `DitherFill`. [Importing](../importing/) explains how, and every component page starts with the line to copy. The `export { DitherEngine }` line is what the next step needs.
+You import every name you use, including enums such as `DitherFill`. [Importing](../importing/) explains how, and every component page starts with the line to copy. The `export` block hands the six engine globals to Rust, which is what the next step needs. An app that uses only a few components can export fewer of them: see [Install only what you use](#install-only-what-you-use).
 
 ## src/main.rs
 
@@ -67,7 +74,7 @@ fn main() -> Result<(), slint::PlatformError> {
 }
 ```
 
-The dots are drawn in Rust, so `install!` connects the engine to your window. Call it once, right after you create the window and before `run()`.
+The dots are drawn in Rust, so `install!` connects the engine to your window. Call it once, right after you create the window and before `run()`. With only the window as argument it connects every part of the engine, so every global in the `export` block above has to be there.
 
 ## Run it
 
@@ -75,7 +82,40 @@ The dots are drawn in Rust, so `install!` connects the engine to your window. Ca
 cargo run
 ```
 
-You should see a button with a band of dots along its top and bottom edge. If the button is flat and has no dots, the engine is not connected: check the `install!` line and the `export { DitherEngine }` line. [Troubleshooting](../troubleshooting/) lists the other messages you can run into.
+You should see a button with a band of dots along its top and bottom edge. If the button is flat and has no dots, the engine is not connected: check the `install!` line and the `export` block. [Troubleshooting](../troubleshooting/) lists the other messages you can run into.
+
+## Install only what you use
+
+The engine is split into six groups. `install!(app)` installs all of them, and the renderers of all of them end up in your binary, the globe and the charts too. Name the groups you use instead, and only those are linked:
+
+```rust
+dither_slint::install!(app, core, text);
+```
+
+Export the global of every group you install, and no others are needed:
+
+```slint
+export { DitherEngine, DitherTextEngine } from "@dither/lib.slint";
+```
+
+| Group | Global | Components |
+| --- | --- | --- |
+| `core` | `DitherEngine` | DitherButton, DitherBadge, DitherCard, DitherDivider, DitherGradient, DitherSwitch, DitherSlider, DitherInput, DitherTabs, DitherDropdownMenu, DitherAvatar, DitherAvatarGroup, DitherLoader, DitherSkeleton, DitherEmptyState, DitherProgressBar, DitherFx |
+| `text` | `DitherTextEngine` | DitherText, DitherDissolveText, DitherScrambleText |
+| `charts` | `DitherChartEngine` | DitherLineChart, DitherAreaChart, DitherBarChart, DitherDonutChart, DitherRadarChart, DitherHeatmap, DitherPixelArea, DitherTreemap, DitherSparkline, DitherStatCard, DitherUptimeBar, DitherGauge, DitherNumber |
+| `backdrops` | `DitherBackdropEngine` | DitherShader and the animated backgrounds, except DitherGlobe and DitherDotMap |
+| `world` | `DitherWorldEngine` | DitherGlobe, DitherDotMap |
+| `media` | `DitherMediaEngine` | DitherImage, DitherImageCompare, DitherScrollReveal, DitherLogo, DitherLogoMarquee |
+
+Some components need `core` as well, because they mix their colours or draw a plain fill through it: every chart except DitherGauge, DitherLogoMarquee, and the backgrounds DitherAurora, DitherContours, DitherHalftone, DitherMeshGradient, DitherRetroGrid, DitherRipples, DitherSilk, DitherStarfield and DitherWaves. When in doubt, add `core`.
+
+The groups decide what `install!` links. `dither_slint::field::register`, for a [field of your own](../../engine/write-your-own/), shares one list with the built-in backgrounds and links them as well, but a field only shows in a `DitherShader`, which needs `backdrops` anyway.
+
+A component whose group is not installed is drawn flat, like a component without `install!` at all. Most still keep their size, but DitherDotMap gets its height from the engine and collapses to nothing. A misspelt group name stops the build:
+
+```text
+error: unknown dither_slint::install! group `txt`; expected one of: core, text, charts, backdrops, world, media
+```
 
 ## Next
 

@@ -45,7 +45,9 @@ In a larger app, give the library one file of your own that passes on what you u
 ```slint
 export {
     DitherEngine,
+    DitherTextEngine,
     DitherButton,
+    DitherDissolveText,
     DitherCard,
     DitherFill,
     DitherPalette,
@@ -61,8 +63,14 @@ import { DitherButton, DitherCard } from "dither.slint";
 
 The `@dither/lib.slint` path is now in one place, and a new component is one extra name in `dither.slint`. In a file in another folder the path is `"../dither.slint"`.
 
-The window you hand to `install!` still has to export the engine. With the bundle file, that is:
+The window you hand to `install!` still has to export the engine globals of the groups it installs. Pass them through the bundle file, as `DitherEngine` and `DitherTextEngine` are above, and export them from the window:
 
 ```slint
-export { DitherEngine } from "dither.slint";
+export { DitherEngine, DitherTextEngine } from "dither.slint";
 ```
+
+```rust
+dither_slint::install!(app, core, text);
+```
+
+With a plain `install!(app)`, the bundle and the window pass on all six: `DitherEngine`, `DitherTextEngine`, `DitherChartEngine`, `DitherBackdropEngine`, `DitherWorldEngine` and `DitherMediaEngine`. See [Install only what you use](../installation/#install-only-what-you-use).

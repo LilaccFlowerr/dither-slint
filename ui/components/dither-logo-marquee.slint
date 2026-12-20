@@ -1,4 +1,4 @@
-import { DitherEdge, DitherEngine, DitherFill, DitherLogoEffect, DitherLogoItem, DitherLogoTone, DitherMatrix } from "../engine.slint";
+import { DitherEdge, DitherEngine, DitherFill, DitherLogoEffect, DitherLogoItem, DitherLogoTone, DitherMatrix, DitherMediaEngine } from "../engine.slint";
 import { DitherTheme } from "../theme.slint";
 import { DitherLogo } from "dither-logo.slint";
 
@@ -35,7 +35,7 @@ export component DitherLogoMarquee inherits Rectangle {
     property <length> wall-padding: 36px;
     property <length> wide-wall: 672px;
 
-    property <length> group-width: DitherEngine.logo-row(root.logos, root.logo-height / 1px, root.gap / 1px) * 1px;
+    property <length> group-width: DitherMediaEngine.logo-row(root.logos, root.logo-height / 1px, root.gap / 1px) * 1px;
     property <int> copies: root.group-width > 0 ? Math.min(root.most-copies, Math.max(2, Math.ceil(root.width / root.group-width) + 1)) : 2;
     property <bool> moving: root.variant == DitherMarqueeVariant.marquee && root.animate;
     property <bool> paused;
@@ -80,7 +80,7 @@ export component DitherLogoMarquee inherits Rectangle {
 
                 for logo[index] in root.logos: DitherLogo {
                     source: logo.source;
-                    width: DitherEngine.logo-width(logo.source, root.logo-height / 1px) * 1px;
+                    width: DitherMediaEngine.logo-width(logo.source, root.logo-height / 1px) * 1px;
                     height: root.logo-height;
                     ink: root.ink;
                     tone: root.tone;
@@ -139,7 +139,7 @@ export component DitherLogoMarquee inherits Rectangle {
                 source: logo.source;
                 x: (parent.width - self.width) / 2;
                 y: (parent.height - self.height) / 2;
-                width: DitherEngine.logo-width(logo.source, root.logo-height / 1px) * 1px;
+                width: DitherMediaEngine.logo-width(logo.source, root.logo-height / 1px) * 1px;
                 height: root.logo-height;
                 ink: root.ink;
                 tone: root.tone;

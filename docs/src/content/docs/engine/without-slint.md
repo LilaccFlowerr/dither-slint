@@ -7,7 +7,7 @@ The engine does not need a window. You can hand it a picture, get a dithered pic
 
 ```toml
 [dependencies]
-dither-slint = "1"
+dither-slint = "2"
 png = "0.18"
 ```
 

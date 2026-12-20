@@ -1,4 +1,4 @@
-import { DitherBloom, DitherEdge, DitherEngine, DitherFill, DitherMatrix, DitherUptimeDay, DitherUptimeInfo, DitherUptimeStatus, DitherUptimeSummary } from "../engine.slint";
+import { DitherBloom, DitherChartEngine, DitherEdge, DitherEngine, DitherFill, DitherMatrix, DitherUptimeDay, DitherUptimeInfo, DitherUptimeStatus, DitherUptimeSummary } from "../engine.slint";
 import { DitherPalette, DitherTheme } from "../theme.slint";
 import { DitherLayer } from "layer.slint";
 
@@ -42,7 +42,7 @@ export component DitherUptimeBar {
     in property <length> cell: 2px;
 
     property <length> unit: max(1phx, Math.round(root.cell / 1phx) * 1phx);
-    property <DitherUptimeSummary> summary: DitherEngine.uptime-summary(root.days);
+    property <DitherUptimeSummary> summary: DitherChartEngine.uptime-summary(root.days);
     property <int> span: root.width < 448px ? 30 : root.width < 672px ? 60 : 90;
     property <int> shown: Math.min(root.span, root.days.length);
     property <int> first: root.days.length - root.shown;
@@ -51,14 +51,14 @@ export component DitherUptimeBar {
     property <length> bar-height: 32px;
     property <int> bar-columns: Math.ceil(root.bar-width / root.unit);
     property <int> bar-rows: Math.ceil(root.bar-height / root.unit);
-    property <int> bloom-padding: DitherEngine.bloom-padding(root.bloom, root.unit / 1px);
+    property <int> bloom-padding: DitherChartEngine.bloom-padding(root.bloom, root.unit / 1px);
     property <length> tip-width: 208px;
 
     property <int> active: -1;
     property <bool> tip-visible;
     property <bool> glide;
     property <int> focus-index: root.days.length - 1;
-    property <DitherUptimeInfo> tip-info: DitherEngine.uptime-day(root.days[Math.max(root.active, 0)]);
+    property <DitherUptimeInfo> tip-info: DitherChartEngine.uptime-day(root.days[Math.max(root.active, 0)]);
 
     pure function tone(status: DitherUptimeStatus) -> color {
         return status == DitherUptimeStatus.up ? root.up-color
@@ -124,7 +124,7 @@ export component DitherUptimeBar {
             height: root.bar-height;
 
             for day[index] in root.days: Rectangle {
-                property <DitherUptimeInfo> info: DitherEngine.uptime-day(day);
+                property <DitherUptimeInfo> info: DitherChartEngine.uptime-day(day);
 
                 visible: index >= root.first;
                 x: root.bar-x(index);
@@ -140,7 +140,7 @@ export component DitherUptimeBar {
                     width: (root.bar-columns + 2 * root.bloom-padding) * root.unit;
                     height: (root.bar-rows + 2 * root.bloom-padding) * root.unit;
                     image-fit: ImageFit.fill;
-                    source: DitherEngine.rect-bloom(root.bar-columns, root.bar-rows, root.unit / 1px, root.bloom, root.tone(parent.info.status));
+                    source: DitherChartEngine.rect-bloom(root.bar-columns, root.bar-rows, root.unit / 1px, root.bloom, root.tone(parent.info.status));
                 }
 
                 DayPaint {

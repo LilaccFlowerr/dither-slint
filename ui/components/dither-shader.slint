@@ -1,4 +1,4 @@
-import { DitherEngine, DitherMatrix } from "../engine.slint";
+import { DitherBackdropEngine, DitherMatrix } from "../engine.slint";
 import { DitherTheme } from "../theme.slint";
 
 export component DitherShader {
@@ -37,6 +37,6 @@ export component DitherShader {
         height: root.rows * root.step;
         image-fit: ImageFit.fill;
         image-rendering: pixelated;
-        source: DitherEngine.shader(root.field, root.columns, root.rows, root.time, root.params, root.palette, root.matrix, root.levels);
+        source: DitherBackdropEngine.shader(root.field, root.columns, root.rows, root.time, root.params, root.palette, root.matrix, root.levels);
     }
 }

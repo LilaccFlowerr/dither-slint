@@ -14,10 +14,11 @@ the docs can be found here
 
 ```toml
 [dependencies]
-dither-slint = "1"
+dither-slint = "2"
+slint = "1.18"
 
 [build-dependencies]
-dither-slint = "1"
+dither-slint = "2"
 slint-build = "1.18"
 ```
 
@@ -52,10 +53,35 @@ slint::include_modules!();
 
 fn main() -> Result<(), slint::PlatformError> {
     let app = App::new()?;
-    dither_slint::install!(app);
+    dither_slint::install!(app, core);
     app.run()
 }
 ```
+
+### Install only what you use
+
+The engine is split into six groups. Name the groups you use in `install!`, export their globals from your window, and `install!` links only their renderers into your binary. `install!(app)` without groups installs all six and needs all six globals exported.
+
+| Group | Global | Components |
+| --- | --- | --- |
+| `core` | `DitherEngine` | Button, badge, card, divider, gradient, switch, slider, input, tabs, dropdown, avatar, loader, skeleton, empty state, progress bar, `DitherFx` |
+| `text` | `DitherTextEngine` | `DitherText`, `DitherDissolveText`, `DitherScrambleText` |
+| `charts` | `DitherChartEngine` | The charts, heatmap, pixel area, treemap, sparkline, stat card, uptime bar, gauge, number |
+| `backdrops` | `DitherBackdropEngine` | `DitherShader` and the animated backgrounds, except globe and dot map |
+| `world` | `DitherWorldEngine` | `DitherGlobe`, `DitherDotMap` |
+| `media` | `DitherMediaEngine` | `DitherImage`, `DitherImageCompare`, `DitherScrollReveal`, `DitherLogo`, `DitherLogoMarquee` |
+
+Most charts, `DitherLogoMarquee` and some backgrounds use `core` too, so add it when in doubt:
+
+```rust
+dither_slint::install!(app, core, text);
+```
+
+```slint
+export { DitherEngine, DitherTextEngine } from "@dither/lib.slint";
+```
+
+Version 2 made this split; an app written for 1.x either names its groups or exports all six globals. The docs have a changelog with the details.
 
 Run the gallery with `cargo run --example gallery`.
 
@@ -855,7 +881,7 @@ DitherStatCard {
 | Property | Default | |
 | --- | --- | --- |
 | `label` | | What the number is. |
-| `value` | | The headline number, as text. `DitherEngine.format-number(float)` adds thousands separators. |
+| `value` | | The headline number, as text. `DitherChartEngine.format-number(float)` adds thousands separators. |
 | `has-delta` | `false` | Shows the delta row. |
 | `delta` | `0` | Change since the last period, in percent. |
 | `delta-label` | | What the change compares with, such as "vs last month". |

@@ -1,4 +1,4 @@
-import { DitherEngine, DitherHeatmapEntry, DitherHeatmapLayout, DitherHeatmapMode, DitherHeatmapRow, DitherHeatmapSpec } from "../engine.slint";
+import { DitherChartEngine, DitherEngine, DitherHeatmapEntry, DitherHeatmapLayout, DitherHeatmapMode, DitherHeatmapRow, DitherHeatmapSpec } from "../engine.slint";
 import { DitherTheme } from "../theme.slint";
 
 export component DitherHeatmap inherits Rectangle {
@@ -20,7 +20,7 @@ export component DitherHeatmap inherits Rectangle {
     in property <length> cell: 3px;
 
     property <DitherHeatmapSpec> spec: { mode: root.mode, weeks: root.weeks, week-start: root.week-start, steps: root.steps, max: root.max, unit: root.unit, units: root.units, width: root.width / 1px, cell: root.cell / 1px };
-    property <DitherHeatmapLayout> layout: DitherEngine.heatmap-layout(root.spec, root.entries, root.grid, root.rows, root.columns);
+    property <DitherHeatmapLayout> layout: DitherChartEngine.heatmap-layout(root.spec, root.entries, root.grid, root.rows, root.columns);
     property <length> pitch: root.layout.cell * 1px * 5;
     property <length> square: root.layout.cell * 1px * 4;
     property <length> top: 20px;
@@ -32,7 +32,7 @@ export component DitherHeatmap inherits Rectangle {
     property <int> spotlit: !root.interactive ? -1 : root.hovered-bucket >= 0 ? root.hovered-bucket : root.locked-bucket;
     property <int> hot-column: -1;
     property <int> hot-row: -1;
-    property <string> readout: root.interactive && root.hot-column >= 0 ? DitherEngine.heatmap-readout(root.spec, root.entries, root.grid, root.rows, root.columns, root.hot-column, root.hot-row) : "";
+    property <string> readout: root.interactive && root.hot-column >= 0 ? DitherChartEngine.heatmap-readout(root.spec, root.entries, root.grid, root.rows, root.columns, root.hot-column, root.hot-row) : "";
     property <float> reveal-steps: 30;
     property <length> readout-gap: 8px;
     property <length> legend-height: 36px;
@@ -72,7 +72,7 @@ export component DitherHeatmap inherits Rectangle {
         width: root.grid-width;
         height: root.grid-height;
         image-rendering: pixelated;
-        source: DitherEngine.heatmap-image(root.spec, root.entries, root.grid, root.rows, root.columns, root.ink, DitherTheme.foreground, root.spotlit, Math.round(root.reveal * root.reveal-steps) / root.reveal-steps);
+        source: DitherChartEngine.heatmap-image(root.spec, root.entries, root.grid, root.rows, root.columns, root.ink, DitherTheme.foreground, root.spotlit, Math.round(root.reveal * root.reveal-steps) / root.reveal-steps);
     }
 
     if root.interactive && root.readout != "": Rectangle {
@@ -155,7 +155,7 @@ export component DitherHeatmap inherits Rectangle {
                 width: root.square;
                 height: root.square;
                 image-rendering: pixelated;
-                source: DitherEngine.heatmap-swatch(bucket, root.steps, root.ink, DitherTheme.foreground);
+                source: DitherChartEngine.heatmap-swatch(bucket, root.steps, root.ink, DitherTheme.foreground);
             }
 
             TouchArea {

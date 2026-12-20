@@ -1,4 +1,4 @@
-import { DitherEngine, DitherScrambleMode, DitherScrambleSlot, DitherScrambleSpec } from "../engine.slint";
+import { DitherScrambleMode, DitherScrambleSlot, DitherScrambleSpec, DitherTextEngine } from "../engine.slint";
 import { DitherTheme } from "../theme.slint";
 
 export enum DitherScrambleTrigger { mount, hover, change, manual }
@@ -28,7 +28,7 @@ export component DitherScrambleText inherits Rectangle {
     property <bool> running: root.animated && root.trigger != DitherScrambleTrigger.hover && root.trigger != DitherScrambleTrigger.manual;
     property <float> elapsed: 0;
     property <string> shown: root.text;
-    property <[DitherScrambleSlot]> slots: root.running ? DitherEngine.scramble-slots(root.text, root.origin, root.keep-same, root.elapsed, root.spec, root.characters) : DitherEngine.scramble-slots(root.text, root.origin, root.keep-same, 1000000, root.spec, root.characters);
+    property <[DitherScrambleSlot]> slots: root.running ? DitherTextEngine.scramble-slots(root.text, root.origin, root.keep-same, root.elapsed, root.spec, root.characters) : DitherTextEngine.scramble-slots(root.text, root.origin, root.keep-same, 1000000, root.spec, root.characters);
     property <length> step: root.cell > 0px ? Math.max(1phx, Math.round(root.cell / 1phx) * 1phx) : Math.max(1phx, Math.round(root.font-size / 22 / 1phx) * 1phx);
     property <float> block-width: 0.82;
     property <float> block-height: 0.7;
@@ -58,7 +58,7 @@ export component DitherScrambleText inherits Rectangle {
         running: root.running;
         triggered => {
             root.elapsed += root.tick * root.pace;
-            if DitherEngine.scramble-settled(root.text, root.origin, root.keep-same, root.elapsed, root.spec) {
+            if DitherTextEngine.scramble-settled(root.text, root.origin, root.keep-same, root.elapsed, root.spec) {
                 root.running = false;
                 root.completed();
             }
@@ -91,7 +91,7 @@ export component DitherScrambleText inherits Rectangle {
                 height: final.preferred-height * root.block-height;
                 image-fit: ImageFit.fill;
                 image-rendering: pixelated;
-                source: DitherEngine.scramble-block(Math.ceil(self.width / root.step), Math.ceil(self.height / root.step), slot.level, root.ink);
+                source: DitherTextEngine.scramble-block(Math.ceil(self.width / root.step), Math.ceil(self.height / root.step), slot.level, root.ink);
             }
 
             if slot.phase == 1 || slot.phase == 3: Text {

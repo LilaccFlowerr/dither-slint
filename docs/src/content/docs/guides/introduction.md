@@ -7,7 +7,7 @@ dither-slint is a set of [Slint](https://slint.dev) components drawn in dither: 
 
 ## How it works
 
-Every dithered picture is made in Rust. A component asks the engine for an image of the cells it needs, such as a gradient fading out over 40 by 12 cells, and Slint draws it with sharp edges. That is why you call `dither_slint::install!` once when you start your app, and why debug builds want `opt-level = 3` for dependencies. The [quick start](../installation/) has the steps.
+Every dithered picture is made in Rust. A component asks the engine for an image of the cells it needs, such as a gradient fading out over 40 by 12 cells, and Slint draws it with sharp edges. That is why you call `dither_slint::install!` once when you start your app, naming the parts of the engine you use, and why debug builds want `opt-level = 3` for dependencies. The [quick start](../installation/) has the steps.
 
 The look is set by a few things you can change in one place:
 

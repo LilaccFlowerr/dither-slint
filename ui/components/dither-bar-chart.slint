@@ -1,4 +1,4 @@
-import { DitherAreaFill, DitherChartStack, DitherEngine, DitherFill, DitherMatrix } from "../engine.slint";
+import { DitherAreaFill, DitherChartEngine, DitherChartStack, DitherFill, DitherMatrix } from "../engine.slint";
 import { DitherTheme } from "../theme.slint";
 import { ChartFrame, DitherChartMarkers } from "chart-frame.slint";
 
@@ -29,13 +29,13 @@ export component DitherBarChart inherits ChartFrame {
         width: root.width;
         height: root.chart-height;
         image-rendering: pixelated;
-        source: DitherEngine.chart-bars(root.categories, root.series, root.spec, root.inks, { cell: root.cell / 1px, level: root.level, matrix: root.matrix, fill: root.fill }, root.solid);
+        source: DitherChartEngine.chart-bars(root.categories, root.series, root.spec, root.inks, { cell: root.cell / 1px, level: root.level, matrix: root.matrix, fill: root.fill }, root.solid);
     }
 
     if root.highlighted >= 0 && root.highlighted < root.layout.tops.length && !root.scrubbing: Text {
         x: root.layout.lines[0].points[root.highlighted].x * 1px - self.width / 2;
         y: Math.max(0px, root.layout.tops[root.highlighted] * 1px - self.height - root.label-gap);
-        text: DitherEngine.chart-format(root.layout.totals[root.highlighted], root.unit);
+        text: DitherChartEngine.chart-format(root.layout.totals[root.highlighted], root.unit);
         color: DitherTheme.foreground;
         font-size: 10px;
         font-weight: 500;

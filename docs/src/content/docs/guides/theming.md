@@ -43,7 +43,7 @@ slint::include_modules!();
 
 fn main() -> Result<(), slint::PlatformError> {
     let app = AppWindow::new()?;
-    dither_slint::install!(app);
+    dither_slint::install!(app, core);
 
     let theme = app.global::<DitherTheme>();
     theme.set_ink(slint::Color::from_rgb_u8(0x32, 0xb3, 0x64));

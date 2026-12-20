@@ -1,4 +1,4 @@
-import { DitherEngine, DitherMatrix } from "../engine.slint";
+import { DitherBackdropEngine, DitherMatrix } from "../engine.slint";
 import { DitherTheme } from "../theme.slint";
 import { DitherShader } from "dither-shader.slint";
 
@@ -63,7 +63,7 @@ export component DitherLightRays {
     }
 
     init => {
-        root.random-pair = DitherEngine.random-beams();
+        root.random-pair = DitherBackdropEngine.random-beams();
     }
 
     width: 100%;

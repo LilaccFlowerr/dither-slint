@@ -1,4 +1,4 @@
-import { DitherEngine, DitherFill, DitherPixelAreaSpec } from "../engine.slint";
+import { DitherChartEngine, DitherEngine, DitherFill, DitherPixelAreaSpec } from "../engine.slint";
 import { DitherPalette, DitherTheme } from "../theme.slint";
 
 export component DitherPixelArea inherits Rectangle {
@@ -15,8 +15,8 @@ export component DitherPixelArea inherits Rectangle {
     in property <bool> winking: DitherTheme.animated;
 
     property <length> step: Math.max(1phx, Math.round(root.cell / 1phx) * 1phx);
-    property <int> columns: DitherEngine.pixel-area-side(root.width / 1px, root.step / 1px);
-    property <int> rows: DitherEngine.pixel-area-side(root.height / 1px, root.step / 1px);
+    property <int> columns: DitherChartEngine.pixel-area-side(root.width / 1px, root.step / 1px);
+    property <int> rows: DitherChartEngine.pixel-area-side(root.height / 1px, root.step / 1px);
     property <float> reveal: root.animated ? 0 : 1;
     property <float> intensity: root.interactive && area.has-hover ? 1 : 0;
     property <int> marker: -1;
@@ -47,7 +47,7 @@ export component DitherPixelArea inherits Rectangle {
         width: root.columns * root.step;
         height: root.rows * root.step;
         image-rendering: pixelated;
-        source: DitherEngine.pixel-area-image(root.values, { columns: root.columns, rows: root.rows, min: root.min, max: root.max, fill: root.fill, reveal: Math.round(root.reveal * root.reveal-steps) / root.reveal-steps, intensity: root.intensity, marker: root.marker, stars: root.stars, winking: root.winking, tick: root.tick }, root.ink);
+        source: DitherChartEngine.pixel-area-image(root.values, { columns: root.columns, rows: root.rows, min: root.min, max: root.max, fill: root.fill, reveal: Math.round(root.reveal * root.reveal-steps) / root.reveal-steps, intensity: root.intensity, marker: root.marker, stars: root.stars, winking: root.winking, tick: root.tick }, root.ink);
     }
 
     if root.interactive && root.marker >= 0 && root.reveal >= 1: Rectangle {
@@ -81,7 +81,7 @@ export component DitherPixelArea inherits Rectangle {
                 background: root.ink;
             }
             Text {
-                text: DitherEngine.pixel-area-readout("", root.values[root.marker]);
+                text: DitherChartEngine.pixel-area-readout("", root.values[root.marker]);
                 color: DitherTheme.foreground;
                 font-size: 11px;
             }
